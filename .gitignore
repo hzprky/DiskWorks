@@ -1,0 +1,6 @@
+build/
+*.lst
+roms/
+private/
+src/dwx.bin
+src/DWX.BIN

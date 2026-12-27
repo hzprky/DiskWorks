@@ -1,26 +1,27 @@
 ; ---------------------------------------------------
 ; * Module          df.asm
-; * Purpose:        Definitions for DiskWorks 3.0/25
+; * Purpose:        definitions for DWX
 ; *
-; * Description:    all definition used for assembling
-; *                 DiskWorks with ZASM
-; * Version:        3.0
-; * Date:           17.06.2025
-; * Changes:        initial Version from old project
-; * Release ref.:   3.0pre
+; * Description:    ROM entry points, system variables, constants
+; *                 and macros. Several are not used by DWX, they
+; *                 are kept for other programs
+; * Version:        27.5.0
+; * Date:           2026-12-27
+; * Changes:        2025-06-17: first version from the old project
 ; * Assembler:      ZASM 4.4
-; * Author:         Xian
-; * Copyright:      (c) 2025 by Christian Becker
-; * License:        Creative Common????
+; * Author:         Christian Becker aka XianBild/XianSoft
+; * Copyright:      1992-2026 Christian Becker
+; * License:        PolyForm Noncommercial License 1.0.0
+; *                 https://polyformproject.org/licenses/noncommercial/1.0.0
 ; ---------------------------------------------------
+; Required Notice: Copyright (c) 1992-2026 Christian Becker
 ;
-; muss evtl. noch woanders hin...
-START    EQU $D000 ; start address for DiskWorks
+START    EQU $D000 ; start address of DWX
 ;
 ; -------------------------------------
 ; definitions and macros
 ; -------------------------------------
-DBUFF     EQU $80D0 ; buffer for function diskcopy
+DBUFF     EQU $80D0 ; module memory, was the buffer of the disk copy
 MSTACK    EQU $F9C0 ; machine stack
 HEADERCV  EQU $F21D ; header for receive
 HEADRSND  EQU $FB60 ; header for send
@@ -28,19 +29,21 @@ XX        EQU $FA00 ; arithmetic variable of OS
 YY        EQU $FA10 ; also
 ZZ        EQU $FA08 ; also
 ARGCOUNT  EQU $F88C ; argument counter for arithmetic operations
-CPLUS     EQU $021A ; plus funktion for calculation
-CMINUS    EQU $021D ; minus funktion for calculation
-CMULT     EQU $0220 ; multiplication funktion for calculation
-CDIVIS    EQU $0223 ; division funktion for calculation
-CMOD      EQU $0226 ; MOD funktion for calculation
-CDIV      EQU $0229 ; DIV funktion for calculation (integer division)
-CGETR     EQU $0244 ; get last result from XX into string referencesd by DE-reg
+CPLUS     EQU $021A ; plus: XX = XX op YY
+CMINUS    EQU $021D ; minus: XX = XX op YY
+CMULT     EQU $0220 ; multiplication: XX = XX op YY
+CDIVIS    EQU $0223 ; division: XX = XX op YY
+CMOD      EQU $0226 ; MOD: XX = XX op YY
+CDIV      EQU $0229 ; DIV: XX = XX op YY (integer division)
+CGETR     EQU $0244 ; result XX as text to (DE)
 
 ; keyboard functions
-KBUFSET   EQU $016C
-KEYDRCT   EQU $0175
+KBUFSET   EQU $016C ; A characters from DE into the keyboard buffer
+KEYDRCT   EQU $0175 ; empties the buffer, A = key held down, 0 = none
+KBWP      EQU $F07F ; keyboard buffer: write pointer, read pointer
 BRRESET   EQU $018A
-KEYGET    EQU $0166
+KEYGET    EQU $0166 ; wait for a key
+KEYGETND  EQU $0187 ; next key without removing it, CY = none
 
 ; definitions for display functions
 PRTASTR   EQU $00EB
@@ -68,6 +71,14 @@ TMREAD    EQU $03
 SERIELL   EQU $01D8
 SETCOM    EQU $01
 SETDEV    EQU $12
+SETRCB    EQU $17  ; receive buffer, HL = size, 0 = the internal one
+OUTSTA    EQU $10  ; COM1: output lines (OUTSTAT)
+SNDSTA    EQU $14  ; lines checked for sending (SNDSTAT)
+RCVSTA    EQU $15  ; lines checked for receiving (RCVSTAT)
+COMLIN    EQU $F14F ; output lines of COM1:, copy of port 23h: b5 RTS, b1 DTR
+COMRNG    EQU $F140 ; receive buffer: start, end, read and write pointer
+COMERR    EQU $F150 ; receive errors: b2 buffer full, b3 parity, b4 overrun,
+                    ;                 b5 framing, b6 break
 COM1      EQU $01
 COM2      EQU $02
 
@@ -91,13 +102,17 @@ DWRITE    EQU $85
 RESTORE   EQU $82
 STRCNV    EQU $0283
 BASPARES  EQU $0312
-RESCA     EQU $0253 ; CA nach Reset
+RUNSET    EQU $0295 ; as at RUN: clear variables, close files
+EXROMWK   EQU $02DF ; reserve DE bytes for area C, 0 = release
+FCBWRK    EQU $10   ; area of the file blocks (MAXFILES)
+FBNO      EQU $F02D ; value of MAXFILES
+RESCA     EQU $0253 ; CA after reset, back to BASIC
 BIN2BCD   EQU $024A
 SOUT      EQU $01B7
 ASCBIN    EQU $023E
 
 
-; IOCS file funktions
+; IOCS file functions, called with XFILE. C = function, DE = FCB
 XFILE     EQU $01DE
 OP_FL     EQU $0F  ;OPENFILE
 CL_FL     EQU $10  ;close file
@@ -113,18 +128,19 @@ CR_FC     EQU $1A  ;CREATE FCB
 GETALC    EQU $1B  ; get alloc get inf. about drive (not impl. in MEP)
 SETATR    EQU $1E  ; set file attributes (not impl. in MEP)
 ; ----------------------------------------------
-TRANAD    EQU $FC46 ; read/write address FCB
-TRDATA    EQU $F400 ; reserved for default FCB
+TRANAD    EQU $FC46 ; address of the block for reading and writing
+BASMODE   EQU $F64F ; bit 5 = PRO mode, bit 6 = RUN mode
+TICKS     EQU $F156 ; counts half seconds, stops at 255
+MEMTOP    EQU $F04E ; end of free memory, lowered by CE-1600F and MAXFILES
+TRDATA    EQU $F400 ; block buffer, 256 bytes
 ; ----------------------------------------------
 
-; common definitions used in the different modules
-WAIT_1    EQU $0200
-WAIT_2    EQU $FFFF
-WLDCRD    EQU "?"
-FBFLEN    EQU 12+5+1+1
-FNLEN     EQU 12
+; file list and FCB
+WLDCRD    EQU "?"        ; wildcard for one character
+FBFLEN    EQU 12+3+1     ; list entry: name, length, mark. GFNADR needs 16
+FNLEN     EQU 12         ; name and attribute
 FNNR      EQU 30
-KILLED    EQU $E5
+KILLED    EQU $E5        ; first byte of a deleted entry
 
 ; key codes
 
@@ -163,15 +179,25 @@ FCB       EQU $F3C7
 FCB2      EQU $F256
 ASTR      EQU $F8C0  ; A$
 BSTR      EQU $F8D0  ; B$
+; variables of the viewer, in ASTR
+VW_TOP    EQU ASTR       ; start of the first line
+VW_BOT    EQU ASTR+2     ; end of the last line
+VW_LEN    EQU ASTR+4     ; length of the file, FF00h at most
+VW_BF2    EQU ASTR+6     ; second buffer, high byte 0 = none
+VW_TG0    EQU ASTR+8     ; block in TRDATA
+VW_TG1    EQU ASTR+9     ; block in the second buffer, must follow
+VW_HEX    EQU ASTR+10    ; 0 = text, 1 = hexadecimal
+VW_PRT    EQU ASTR+11    ; 0 = only count, 1 = print, must follow
+VW_SP     EQU ASTR+14    ; stack at the start
 CURX      EQU $F060
 CURY      EQU $F05F
 IBUFF     EQU $F21D
 ERRCODE   EQU $F89B
 ROMBITS   EQU $F0AE
 
-; definitions for MarcoMaker component
-TRENNER   EQU "^"
-CFGDATA   EQU $CC00
+; macros of DWX.CFG
+TRENNER   EQU "^"        ; start and end mark (German: Trenner = separator)
+CFGDATA   EQU $CC00      ; DWX.CFG, 512 bytes up to TXTADR
 
 ; **** macro definitions ****
 
@@ -241,22 +267,9 @@ PRINT:	.macro &A
 		.endm
 
 ; -----------------------------------
-; print string terminated by 0
-;
-; DE = start address of string
-; return: CF = 1 if last character in most right screen position
-;         DE = address of least displayed character + 1
-; registers changed: AF, $F060 (X), cursor type ($F067)
-;
-PRINTX:	.macro &A
-		LD DE, &A
-		CALL PRTSTR
-		.endm
-
-; -----------------------------------
 ; print string terminated by 0 at certain position
 ; first position is set, then string is printed
-; concatinated macro of two functions (see above)
+; both macros above in one
 ;
 PRINTAT:	.macro &A, &B
 			LD DE, &A
@@ -267,50 +280,16 @@ PRINTAT:	.macro &A, &B
 ;
 
 ; -----------------------------------
-; give a short beep
+; Routines of the MEP (USB drive S3:) in ROM bank 7.
+; Call them with BCALL. All files must be closed before CDIR
 ;
-BEEP:    	.macro
-            PUSH AF
-            PUSH BC
-            LD A,&50        ; tone frequency
-            LD BC,&00FF     ; tone length
-            CALL SOUT
-            POP BC
-            POP AF
-  			.endm
-;
-
-; -----------------------------------
-; call routine from external ROM (MEP, CE-1600P/F)
-;
-; 019F BANKCALL
-; parameters: bank - A'reg,
-;             adr  - HL’reg
-EXTCALL:	.macro &A, &B
-			push af
-			push hl
-			LD A, &A
-			LD HL,&B
-			CALL BANKCALL
-			pop hl
-			pop af
-			.endm
-;
-
-;------------------------------
-; MEP related functions
-CDIR:     .macro &A, &B
-            LD DE,&A
-            LD B,&B
-            EXTCALL $7,$4020
-          .endm
-DIRMODE:  .macro
-            EXTCALL $7,$4023
-          .endm
-FILEMODE: .macro
-            EXTCALL $7,$4026
-          .endm
-
+MEPBANK   EQU 7
+CDIR      EQU $4020  ; change directory. DE = path, B = length. CY = error
+DIRMODE   EQU $4023  ; SFIRST and SNEXT return directories
+FILEMODE  EQU $4026  ; SFIRST and SNEXT return files
+MEPNAME   EQU $4011  ; address of the device name, "S3",0,0
+PROMPT    EQU $FB10  ; path after CDIR, ended by CR, 26 characters at most
+BANKCPY   EQU $01B1  ; copy C bytes from HL to DE, HL in the bank set by B
 ; ---------------------------------
 
 

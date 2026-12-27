@@ -4,7 +4,7 @@
 SRCFILE="dwx.asm"
 BINFILE="dwx.bin"
 OUTFILE="DWX.BIN"
-CNFFILE="DW.CFG"
+CNFFILE="../binary/DWX.CFG"
 # adapt to anybodies need
 USB_MOUNTPOINT="/media/xian/S3"
 

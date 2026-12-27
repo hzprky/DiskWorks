@@ -1,0 +1,7 @@
+* text=auto
+*.BIN binary
+*.DAT binary
+*.pdf binary
+*.odt binary
+*.CFG -text
+dwa text eol=lf

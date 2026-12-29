@@ -2,6 +2,12 @@
 
 Versions are 27.x.y: x = new functions, y = corrections. The numbers D-xx refer to `documentation/development/DiskWorks-ANALYSIS.md`.
 
+## 27.6.0 (2026-12-29)
+- Second menu level in a new order: INF NAM VIE MSK PRO TCH. MSK is on F4 on both levels now.
+- **Change your macros** if they use the second level: VIE is `\27\\19\` (was `\27\\20\`), PRO is `\27\\21\` (was `\27\\19\`).
+- Without `S2:` DWX starts with `S3:` (MEP) or `X:` (CE-1600F) and reads `DWX.CFG` there.
+- The target at the start is `COM1:` if there is no other drive.
+
 ## 27.5.0 (2026-12-27)
 - `!` replaces the dot for write-protected files in the normal list as well.
 - Viewer: SPACE goes one page back, ENTER one page forward.

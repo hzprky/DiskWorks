@@ -5,8 +5,8 @@
 ; * Description:    ROM entry points, system variables, constants
 ; *                 and macros. Several are not used by DWX, they
 ; *                 are kept for other programs
-; * Version:        27.5.0
-; * Date:           2026-12-27
+; * Version:        27.6.0
+; * Date:           2026-12-29
 ; * Changes:        2025-06-17: first version from the old project
 ; * Assembler:      ZASM 4.4
 ; * Author:         Christian Becker aka XianBild/XianSoft

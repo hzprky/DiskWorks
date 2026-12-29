@@ -2,13 +2,12 @@
 
 Xian = Christian Becker, the author.
 
-Status: 2026-12-27. Priority: **A** = blocks the next step, **B** = needed before the release named, **C** = later.
+Status: 2026-12-29. Priority: **A** = blocks the next step, **B** = needed before the release named, **C** = later.
 
 ## Open
 
 | ID | Prio | Item | Who | Needed for |
 |---|---|---|---|---|
-| O-06 | A | Put 27.5.0 into the repository https://github.com/hzprky/DiskWorks | Xian | first publication |
 | O-07 | B | Move the source to `cuasm` once 1.4.0 is released (direction agreed) | both | first publication |
 | O-25 | B | Compare the internal battery display (INF) of 5487 and 4324 bytes on a real PC-1600; up to 3 points difference are expected | Xian | first publication |
 | O-09 | B | Run `PRINT PEEK 3` and `PRINT PEEK 6` on each PC-1600 | Xian | first publication |
@@ -20,12 +19,23 @@ Status: 2026-12-27. Priority: **A** = blocks the next step, **B** = needed befor
 | O-39 | C | When the source moves to `cuasm` (O-07): use the names of the SDK include `PC1600.inc` in place of the own ROM and RAM names in `df.asm`. 59 of 75 addresses are in the include, many under another name | Claude | first publication |
 | O-40 | C | Move the emulator tests to the Calc-U Testkit (pytest) and put them into the repository, so that everybody can test DWX | Claude | first publication |
 | O-15 | C | Paging through large directories (requirements, section 6, stage 2) | both | after 27.2.0 |
-| O-16 | B | User manual 27.5 is finished. German version if wanted | Xian | – |
+
+## Ideas
+
+Not planned, only kept here.
+
+| ID | Idea |
+|---|---|
+| O-50 | Put `MAXFILES` and the receive buffer back when DWX ends (Xian 2026-12-29: not worth the code for now). Tried in the emulator, about 80 bytes. The BASIC variables cannot be kept, the file list is in their memory |
+| O-53 | Two panels: `&AE` in place of `&AF` for the current file in the right panel (Xian 2026-12-29: leave it as it is, the mark shows the source panel). Tried: 10 bytes |
 
 ## Decided
 
 | Date | Decision |
 |---|---|
+| 2026-12-29 | 27.6.0 is frozen, tested on a real PC-1600 |
+| 2026-12-29 | Level 2 is INF NAM VIE MSK PRO TCH: MSK is on F4 on both levels, PRO and TCH are needed less often (O-51) |
+| 2026-12-29 | Drives at the start: source S2:, target S3: or X:, else COM1:. Without S2: the source is S3: or X: and the target COM1:, `DWX.CFG` is read from the source (O-52) |
 | 2026-12-24 | MEP functions only after clean-up and defect fixes |
 | 2026-12-24 | MEP directories as a separate function (option A), S3: only |
 | 2026-12-24 | Disk copy, format and serial setup are removed |
@@ -80,6 +90,11 @@ Status: 2026-12-27. Priority: **A** = blocks the next step, **B** = needed befor
 
 | Item | Result |
 |---|---|
+| O-55: test 27.6.0-dev on a real PC-1600 | Done by Xian 2026-12-29, no defects. Also with X: only, no memory card: `DWX.CFG` is read from X:, source X:, target COM1: |
+| O-51, O-52: menu level 2, start without S2: | Done in 27.6.0, emulator tests with Old and New ROM |
+| O-54: load BASIC programs over COM1: into the BASIC memory | Dropped by Xian 2026-12-29: BASIC can do this itself, and COM1: must be set up anyway to load DWX |
+| O-06: 27.5.0 in the repository | Published by Xian 2026-12-27 |
+| O-16: user manual 27.5 | Finished. German version made 2026-12-27, not in the repository |
 | Missing files | Manuals, `DWX.CFG` and the DW 2.0 binary received 2026-12-24 |
 | Was "press ENTER to start" intended? | No. DW 2.0 starts at once (D-13) |
 | O-20: 27.0.0 without the removed functions on real hardware | Tried by Xian 2026-12-25: copying S3: (MEP) to S2:, marking and inverting marks work |

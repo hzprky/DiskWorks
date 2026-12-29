@@ -66,6 +66,8 @@ A test presses keys and then checks one or more of these:
 | Defects of the review | D-40 to D-53 | `n_ver28.py v29`, `fin29.py`, `finy.py` |
 | Rare setups | no MEP, no CE-1600F, MEP as Y:, start from PRO mode, program start | `n_rest28.py`, `finy.py` |
 
+**Note, from 27.6.0 on:** level 2 is INF NAM VIE MSK PRO TCH. `r31.py` compares 27.5.0 and 27.6.0 and knows both orders, `start28.py` and `start28b.py` test the start with every combination of drives.
+
 **Note, from 27.4.0 on:** the keys of the second menu level have changed (INF NAM PRO VIE MSK TCH). `r30.py` and the `pan` scripts know this. The older scripts (`n_*`, `fin29.py`, `finy.py`) still press the keys of 27.3 there and must be adapted before the next run. In the viewer they press SPACE for a page forward; since 27.5.0 this is ENTER.
 
 ## 5. Coverage
@@ -104,6 +106,8 @@ The emulator imitates S3: with a folder. It cannot show the following, so they a
 | S3: open directories, go back, KIL and CPY in a subdirectory | right directory |
 | Viewer on S3: with a longer file: `.`, back, `0` | right text; no waiting when going back (0.11 s per block read) |
 | Viewer on X: | about 0.4 s per block |
+| Start without S2: (MEP or CE-1600F only), `DWX.CFG` on S3: or X: | that drive is the source, COM: the target, macros work |
+| Start with S2: only | target COM: |
 | TCH on S2: and X: | new date, contents unchanged |
 | COM1: receive and send | length and contents right |
 | Wait 10 minutes with the menu hidden | the computer switches itself off |

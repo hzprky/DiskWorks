@@ -223,9 +223,9 @@ Stage 1 is done in 27.0.0: `+` in the menu line means that the drive holds more 
 | Level | F1 | F2 | F3 | F4 | F5 | F6 |
 |---|---|---|---|---|---|---|
 | 1 | INF | CPY | KIL | MSK | source | target |
-| 2 | INF | NAM | PRO | VIE | MSK | TCH |
+| 2 | INF | NAM | VIE | MSK | PRO | TCH |
 
-INF is F1 on both levels from 27.4.0 on (Xian 2026-12-27); NAM, PRO, VIE and MSK of level 2 moved one key to the right, macros that use them must be changed. Level 1 keeps its keys, so macros such as `\19\` (KIL) stay valid. SRT (sort on/off) had the last place; it is not needed any more because SML switches the order (2026-12-25). F6 on level 2 is TCH. DIR is no longer needed, F1 on level 1 stays INF (2026-12-26).
+**From 27.6.0 on level 2 is INF NAM VIE MSK PRO TCH (Xian 2026-12-29), so MSK is on F4 on both levels.** Before that: INF is F1 on both levels from 27.4.0 on (Xian 2026-12-27); NAM, PRO, VIE and MSK of level 2 moved one key to the right, macros that use them must be changed. Level 1 keeps its keys, so macros such as `\19\` (KIL) stay valid. SRT (sort on/off) had the last place; it is not needed any more because SML switches the order (2026-12-25). F6 on level 2 is TCH. DIR is no longer needed, F1 on level 1 stays INF (2026-12-26).
 
 **Smaller font.** Xian's routine `39ZEICH.asm` (received 2026-12-25) writes characters of 3 x 5 dots straight to the display. To be considered with the two-panel view, not decided; the look is not convincing yet **[X]**.
 
@@ -374,6 +374,7 @@ MENU=3
 | 27.3.0 | Viewer with text and scrolling back |
 | 27.4.0 | Two-panel view (MOVE, planned here before, was dropped 2026-12-26) |
 | 27.5.0 | `!` at the same place in both views, SPACE = page back in the viewer, user manual |
+| 27.6.0 | Second menu level in a new order, start without S2: |
 
 Commenting the source, the routine reference and simplification run before 27.1.0.
 

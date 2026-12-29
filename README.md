@@ -1,6 +1,6 @@
 # DiskWorks (DWX) for the Sharp PC-1600
 
-DWX is a file manager for the pocket computer Sharp PC-1600, written in Z80 assembler. It has 6324 bytes.
+DWX is a file manager for the pocket computer Sharp PC-1600, written in Z80 assembler. It has 6357 bytes.
 
 ```
 »GAMES   /    CLOCK   !BIN
@@ -20,7 +20,7 @@ It runs with the old and the new ROM, even without a memory module, as long as t
 
 ## Start
 
-1. Copy `binary/DWX.BIN` to the PC-1600, best to `S2:`. If you want macros or settings, put a `DWX.CFG` on `S2:` as well; `binary/DWX.CFG` is an example, change it to your needs.
+1. Copy `binary/DWX.BIN` to the PC-1600, best to `S2:`. If you want macros or settings, put a `DWX.CFG` on `S2:` as well (without `S2:` DWX reads it from `S3:` or `X:`); `binary/DWX.CFG` is an example, change it to your needs.
 2. Start it:
 
    ```

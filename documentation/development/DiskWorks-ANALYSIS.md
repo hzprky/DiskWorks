@@ -46,6 +46,8 @@ Line numbers refer to the import version of `dwx.asm` (2026-12-25, second `DISKC
 | – | **Frozen as 27.4.0** (2026-12-27). Only the version number in the comments has changed, the program is the same byte for byte | 6325 bytes |
 | 30 | 27.5.0: `!` in place of the dot in the normal list as well, viewer: SPACE = page back, `=` free for macros again | 6324 bytes |
 | – | **Frozen as 27.5.0** (2026-12-27). Only the version number in the comments has changed, the program is the same byte for byte | 6324 bytes |
+| 31 | 27.6.0: second menu level INF NAM VIE MSK PRO TCH; start without S2:, target COM1: without S3: and X: | 6357 bytes |
+| – | **Frozen as 27.6.0** (2026-12-29). Only the version number in the comments has changed, the program is the same byte for byte | 6357 bytes |
 
 **All known defects are fixed,** D-40 to D-53 from the review as well (`DiskWorks-REVIEW.md`). The file list now holds up to 149 files, 83 with a CE-1600F, whatever `MAXFILES` and `INIT "COM1:",n` were set to (27.0.0: 180, 124, 147).
 

@@ -31,8 +31,8 @@
 ; *                 my intellectual property and mention me with your
 ; *                 versions.
 ; *
-; * Version:        27.5.0
-; * Date:           2026-12-27
+; * Version:        27.6.0
+; * Date:           2026-12-29
 ; * Changes:        2025-06-17 DWX25.1: first version from the
 ; *                 disassembler
 ; *                 2026-12-25 v27.0.0: removed disk copy, disk
@@ -100,6 +100,10 @@
 ; *                 2026-12-26 v27.4.0: two panels (BS, VIEW=1)
 ; *                 2026-12-27 v27.5.0: ! in place of the dot in the
 ; *                 normal list as well, viewer: SPACE = page back
+; *                 2026-12-29 v27.6.0: second menu level INF NAM VIE
+; *                 MSK PRO TCH. Without S2: DWX starts with S3: or X:
+; *                 and reads DWX.CFG there. Target COM1: if there is
+; *                 neither S3: nor X:
 ; * Assembler:      ZASM 4.4
 ; * Author:         Christian Becker aka XianBild/XianSoft
 ; * Copyright:      1992-2026 Christian Becker
@@ -271,7 +275,7 @@ ZGQ_TX:
           DEFB &00
 
 MN2_TX:
-          DEFB " INF NAM PRO VIE MSK TCH"
+          DEFB " INF NAM VIE MSK PRO TCH"
           DEFB &00
 
 MEN_TX:   DEFB "MENU=",0
@@ -332,8 +336,9 @@ TXTEND:
 ; ASTART   Program start, also with CALL &D000: release the
 ;          memory of MAXFILES and INIT"COM1:",n, clear the
 ;          variables, set the drives, load DWX.CFG, set up COM1:,
-;          read the source drive, then the main loop. Target is
-;          S3: with a MEP, else X: with a CE-1600F, else S2:.
+;          read the source drive, then the main loop. Source is
+;          S2:. Target is S3: with a MEP, else X: with a CE-1600F,
+;          else COM1:. Without S2: see LOADCFG.
 ;   Out:   does not return
 ;   Regs:  all
 ASTART:   ; program start point after loading from disk
@@ -360,7 +365,7 @@ O_INI_02:
           ld (FBNO),a
           call COMBFX         ; as INIT"COM1:",0
 
-          ld a,"2"            ; source: S2:
+          ld a,"2"            ; source: S2:, LOADCFG checks it
           ld (QUELLE),a
 
           call ISMEP          ; target: S3: with a MEP
@@ -370,7 +375,7 @@ O_INI_02:
           call ISDISK         ; else X: with a CE-1600F
           ld a,"X"
           jr c,O_INI_01
-          ld a,"2"            ; else S2:
+          ld a,"C"            ; else COM1:
 
 O_INI_01:
           ld (ZIEL),a
@@ -2142,7 +2147,10 @@ PL_04:
 
 ; ---------------------------------------------------------------
 ; LOADCFG  Load DWX.CFG from the source drive to CFGDATA (512
-;          bytes). A file that is too long is refused.
+;          bytes). A file that is too long is refused. If the
+;          source S2: cannot be used, the target S3: or X: becomes
+;          the source, COM1: the target, and DWX.CFG is read there.
+;          At the program start only.
 ;   Out:   CY = no macros, error already shown
 ;   Regs:  all
 LOADCFG:
@@ -2155,9 +2163,26 @@ LOADCFG:
           ld hl,CFGNAME
           call TOMASK
 
+          call SETFCB
+          ld a,1
+          ld (de),a
+          ld c,OP_FL
+          call FILE1
+          jr nc,LDCFG_04
+          cp 152          ; the drive is there, but no file: no macros
+          jr z,LDCFG_05
+          ld hl,(ZIEL)    ; no S2:
+          ld h,a
+          ld a,l
+          cp "C"
+          ld a,h
+LDCFG_05:
+          jp z,FEHLER     ; there is no other drive
+          ld h,"C"
+          ld (QUELLE),hl  ; and ZIEL
           call OPENFF
-          ret c           ; no file: no macros
-
+          ret c
+LDCFG_04:
           ld hl,CFGDATA-&0100
 
 LDCFG_01: ; read block by block
@@ -3971,11 +3996,11 @@ KT_L2:    ; second menu layer
           DEFB F2
           DEFW RENAME
           DEFB F3
-          DEFW PROTECT
-          DEFB F4
           DEFW VIEW
-          DEFB F5
+          DEFB F4
           DEFW IMASK
+          DEFB F5
+          DEFW PROTECT
           DEFB F6
           DEFW TOUCH
           DEFB 0

@@ -1,6 +1,6 @@
 # DWX – Routines
 
-Status: 2026-12-27, version 27.5.0. This document and the comment headers in `dwx.asm` are generated from the same descriptions.
+Status: 2026-12-29, version 27.6.0. This document and the comment headers in `dwx.asm` are generated from the same descriptions.
 
 DWX is written for the Sharp PC-1600 (SC7852, Z80 instruction set) and assembled with `zasm`. This document describes the routines for use in other programs.
 
@@ -467,10 +467,10 @@ Good starting points: `INPUT` or `INPEDT` for text input, `MENASK` for questions
 | `RDCFG` | Program frame | Find a setting in DWX.CFG, a line such as MENU=5. |
 | `EXIT` | Program frame | End the program: old memory bank, clear the display, back to BASIC. |
 | `SYMBOL` | Program frame | Switch off the status symbols Busy, Small, CTRL, S and KBII. Small = off also means capital letters. |
-| `LOADCFG` | Program frame | Load DWX.CFG from the source drive to CFGDATA (512 bytes). A file that is too long is refused. |
+| `LOADCFG` | Program frame | Load DWX.CFG from the source drive to CFGDATA (512 bytes). A file that is too long is refused. If the source S2: cannot be used, the target S3: or X: becomes the source, COM1: the target, and DWX.CFG is read there. At the program start only. |
 | `MMKCHK` | Program frame | Is the key a macro? Then expand its text into the keyboard buffer. ~ = ENTER, \n\ = character code n, \@ = drive and name of the current file. The macro starts on the first menu level. More than 64 characters: error text, nothing is typed. |
 | `MMK_EXEC` | Program frame | Convert \n\ in a macro text into a character. The closing \ becomes 0 at the first use. |
-| `ASTART` | Program frame | Program start, also with CALL &D000: release the memory of MAXFILES and INIT"COM1:",n, clear the variables, set the drives, load DWX.CFG, set up COM1:, read the source drive, then the main loop. Target is S3: with a MEP, else X: with a CE-1600F, else S2:. |
+| `ASTART` | Program frame | Program start, also with CALL &D000: release the memory of MAXFILES and INIT"COM1:",n, clear the variables, set the drives, load DWX.CFG, set up COM1:, read the source drive, then the main loop. Source is S2:. Target is S3: with a MEP, else X: with a CE-1600F, else COM1:. Without S2: see `LOADCFG`. |
 | `COMLEN` | Serial interface | COM1: as source: find out the type of the file and the length of the block just received. COMTYP: 0 = nothing received, 1 = text, 2 = binary. |
 | `EXCH` | Two panels | Exchange the lists of the two panels, their variables, source and target. The list of the active panel is at DIRMEM, the other one ends at MEMTOP. |
 | `SWDRV` | Two panels | Exchange source and target drive and the side of the active panel. |
